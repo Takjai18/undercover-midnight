@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="zh-HK" data-gemini-color-scheme-managed="" style="color-scheme: light dark;"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>🕵️ 誰是卧底・殺人版 | 午夜推理館</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&amp;family=Noto+Serif+TC:wght@600;700;900&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #0E1016;
+      --bg-vignette: radial-gradient(ellipse at 50% 20%, #1E1A2B 0%, #0E1016 70%);
+      --bg-surface: #171923;
+      --bg-surface-alt: #202332;
+      --accent-brass: #D4AF37;
+      --accent-brass-dim: rgba(212, 175, 55, 0.22);
+      --accent-violet: #8B5CF6;
+      --accent-crimson: #DC2626;
+      --accent-teal: #2DD4BF;
+      --text-primary: #F3EDE2;
+      --text-muted: #A39B8B;
+      --border-ornate: 1px solid rgba(212, 175, 55, 0.42);
+      --radius-card: 16px;
+      --radius-btn: 10px;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.55);
+      --font-display: 'Noto Serif TC', 'Songti TC', Georgia, serif;
+      --font-body: 'Noto Sans TC', 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100dvh;
+      background-color: var(--bg-page);
+      background-image: var(--bg-vignette);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* Top Navigation Bar (Z-index 150) */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 150;
+      background: rgba(14, 16, 22, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.08rem;
+      color: var(--accent-brass);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      min-height: 38px;
+      padding: 6px 11px;
+      border-radius: var(--radius-btn);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .nav-btn:hover { border-color: var(--accent-brass); background: var(--bg-surface-alt); }
+    .nav-btn:active { transform: translateY(1px); }
+
+    .nav-btn-host {
+      background: rgba(139, 92, 246, 0.18);
+      border-color: rgba(139, 92, 246, 0.55);
+      color: #DDD6FE;
+    }
+    .nav-btn-host:hover { background: rgba(139, 92, 246, 0.32); }
+
+    .nav-btn-dev {
+      background: var(--accent-brass);
+      border-color: var(--accent-brass);
+      color: #0E1016;
+      font-weight: 700;
+    }
+    .nav-btn-dev:hover { background: #E5C158; }
+
+    /* Main Stage Container */
+    .stage {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 18px 14px 48px;
+    }
+
+    /* Status Bar & Toast */
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: rgba(23, 25, 35, 0.8);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .conn-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .conn-dot.ok { background: var(--accent-teal); box-shadow: 0 0 8px rgba(45, 212, 191, 0.65); }
+    .conn-dot.err { background: var(--accent-crimson); }
+
+    .toast-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 400;
+      max-width: min(92vw, 520px);
+      padding: 11px 18px;
+      border-radius: 12px;
+      background: #202332;
+      border: 1px solid var(--accent-brass);
+      color: var(--text-primary);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      font-size: 0.92rem;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .toast-bar.show { opacity: 1; }
+    .toast-bar.error { border-color: var(--accent-crimson); background: #2B1418; }
+
+    /* Phase Banner (Tapered Gold Hairline) */
+    .phase-banner {
+      text-align: center;
+      margin: 6px 0 18px;
+      padding: 12px 10px;
+      position: relative;
+    }
+    .phase-banner::before,
+    .phase-banner::after {
+      content: "";
+      display: block;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.65), transparent);
+    }
+    .phase-banner-inner {
+      padding: 10px 0;
+    }
+    .phase-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 4vw, 1.85rem);
+      font-weight: 700;
+      color: var(--accent-brass);
+      letter-spacing: 0.06em;
+    }
+    .phase-sub {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Double-Frame Noir Card */
+    .noir-card {
+      background: var(--bg-surface);
+      border: var(--border-ornate);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card), inset 0 0 0 4px #171923, inset 0 0 0 5px var(--accent-brass-dim);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .noir-card-crimson {
+      border-color: rgba(220, 38, 38, 0.55);
+      box-shadow: var(--shadow-card), inset 0 0 0 4px #171923, inset 0 0 0 5px rgba(220, 38, 38, 0.25);
+    }
+
+    .noir-card-violet {
+      border-color: rgba(139, 92, 246, 0.55);
+      box-shadow: var(--shadow-card), inset 0 0 0 4px #171923, inset 0 0 0 5px rgba(139, 92, 246, 0.22);
+    }
+
+    .card-heading {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      color: var(--accent-brass);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Form Controls */
+    .field-group {
+      margin-bottom: 12px;
+    }
+    .field-label {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 13px;
+      border-radius: var(--radius-btn);
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      background: #0E1016;
+      color: var(--text-primary);
+      font-size: 1rem;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: 2px solid var(--accent-brass);
+      outline-offset: 1px;
+    }
+    .input-pin {
+      text-transform: uppercase;
+      letter-spacing: 0.28em;
+      font-weight: 700;
+      text-align: center;
+      font-size: 1.25rem;
+    }
+
+    /* Buttons */
+    .btn {
+      min-height: 46px;
+      padding: 11px 18px;
+      border-radius: var(--radius-btn);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: var(--bg-surface-alt);
+      color: var(--text-primary);
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, filter 0.14s ease, border-color 0.14s ease;
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.08); border-color: var(--accent-brass); }
+    .btn:active:not(:disabled) { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+
+    .btn-brass {
+      background: linear-gradient(135deg, #D4AF37 0%, #B88E24 100%);
+      color: #0E1016;
+      border-color: #E6C75A;
+    }
+    .btn-crimson {
+      background: linear-gradient(135deg, #DC2626 0%, #991B1B 100%);
+      color: #FFF;
+      border-color: #F87171;
+    }
+    .btn-violet {
+      background: linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%);
+      color: #FFF;
+      border-color: #A78BFA;
+    }
+    .btn-teal {
+      background: rgba(45, 212, 191, 0.16);
+      color: var(--accent-teal);
+      border-color: rgba(45, 212, 191, 0.5);
+    }
+    .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 0.85rem; }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* Landing Mode Cards */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .mode-option {
+      background: var(--bg-surface-alt);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .mode-option h3 {
+      font-family: var(--font-display);
+      color: var(--accent-brass);
+      font-size: 1.08rem;
+      margin-bottom: 4px;
+    }
+    .mode-option p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Tarot 3D Flip / Hold-to-Peek Card */
+    .tarot-stage {
+      perspective: 1000px;
+      margin: 14px auto;
+      max-width: 340px;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+    .tarot-card {
+      position: relative;
+      width: 100%;
+      min-height: 200px;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .tarot-card.revealed {
+      transform: rotateY(180deg);
+    }
+    .tarot-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 18px;
+      border: 1.5px solid var(--accent-brass);
+      box-shadow: var(--shadow-card), inset 0 0 0 6px #171923, inset 0 0 0 7px rgba(212, 175, 55, 0.32);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+    .tarot-front {
+      background: radial-gradient(circle at 50% 30%, #26213A 0%, #141620 80%);
+    }
+    .tarot-back {
+      background: radial-gradient(circle at 50% 30%, #2B2418 0%, #171923 85%);
+      transform: rotateY(180deg);
+    }
+    .tarot-word {
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 7vw, 2.5rem);
+      font-weight: 900;
+      color: var(--accent-brass);
+      letter-spacing: 0.08em;
+      margin: 8px 0;
+    }
+    .tarot-hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Player Roster Pills */
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+      gap: 8px;
+    }
+    .player-pill {
+      background: var(--bg-surface-alt);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.92rem;
+    }
+    .player-pill.dead {
+      opacity: 0.52;
+      border-color: rgba(220, 38, 38, 0.35);
+      text-decoration: line-through;
+    }
+    .player-pill.me {
+      border-color: var(--accent-brass);
+      background: rgba(212, 175, 55, 0.12);
+    }
+    .player-pill.selectable {
+      cursor: pointer;
+      min-height: 48px;
+    }
+    .player-pill.selectable:hover {
+      border-color: var(--accent-brass);
+      background: #282C40;
+    }
+    .player-pill.selected {
+      border-color: var(--accent-crimson);
+      background: rgba(220, 38, 38, 0.22);
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.35);
+    }
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-brass { background: rgba(212, 175, 55, 0.2); color: var(--accent-brass); }
+    .badge-crimson { background: rgba(220, 38, 38, 0.25); color: #FCA5A5; }
+    .badge-teal { background: rgba(45, 212, 191, 0.18); color: var(--accent-teal); }
+    .badge-violet { background: rgba(139, 92, 246, 0.24); color: #DDD6FE; }
+
+    /* PIN & QR Display */
+    .pin-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: #0E1016;
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .pin-code {
+      font-family: var(--font-display);
+      font-size: 2.4rem;
+      font-weight: 900;
+      letter-spacing: 0.24em;
+      color: var(--accent-brass);
+    }
+    .qr-box {
+      background: #FFFFFF;
+      padding: 8px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 120px;
+      min-height: 120px;
+    }
+
+    /* Night Atmospheric Chamber */
+    .night-curtain {
+      background: radial-gradient(circle at 50% 25%, #1A1328 0%, #090A0F 85%);
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      border-radius: 18px;
+      padding: 28px 18px;
+      text-align: center;
+    }
+    .night-moon {
+      font-size: 3.2rem;
+      margin-bottom: 8px;
+    }
+
+    /* Host Night Marks List */
+    .mark-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #0E1016;
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      margin-top: 8px;
+    }
+
+    /* Tally & Timeline */
+    .tally-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #0E1016;
+      margin-top: 6px;
+    }
+    .timeline-item {
+      border-left: 2px solid var(--accent-brass);
+      padding: 6px 0 6px 14px;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+    }
+    .spoiler-box {
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px dashed rgba(139, 92, 246, 0.55);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    /* Native <dialog> Modals (Top Layer / Z-Index 500) */
+    dialog.noir-dialog {
+      margin: auto;
+      width: min(94vw, 560px);
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1.5px solid var(--accent-brass);
+      border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      padding: 0;
+      z-index: 500;
+    }
+    dialog.noir-dialog::backdrop {
+      background: rgba(5, 6, 10, 0.78);
+      backdrop-filter: blur(4px);
+    }
+    .dialog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 18px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+      position: sticky;
+      top: 0;
+      background: var(--bg-surface);
+    }
+    .dialog-title {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      color: var(--accent-brass);
+    }
+    .dialog-body {
+      padding: 18px;
+    }
+    .dialog-close {
+      background: transparent;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: var(--text-primary);
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .dropzone {
+      border: 2px dashed rgba(212, 175, 55, 0.45);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      transition: background 0.15s ease;
+    }
+    .dropzone.dragover {
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--text-primary);
+    }
+
+    @media (max-width: 520px) {
+      .nav-brand { font-size: 0.98rem; }
+      .nav-btn { padding: 5px 8px; font-size: 0.78rem; }
+      .pin-code { font-size: 1.9rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Standard Top Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-brand">🕵️ 誰是卧底・殺人版</div>
+    <nav class="nav-actions" aria-label="遊戲工具列">
+      <button type="button" class="nav-btn" id="btn-open-qr">📱 QR Code</button>
+      <button type="button" class="nav-btn" id="btn-open-rules">📖 規則</button>
+      <button type="button" class="nav-btn" id="btn-open-settings">⚙️ 設定/題庫</button>
+      <button type="button" class="nav-btn nav-btn-host" id="btn-open-host">🛠️ 主持後台</button>
+      
+      <button type="button" class="nav-btn" id="btn-restart-nav">🔄 重開</button>
+    </nav>
+  </header>
+
+  <main class="stage">
+    <!-- Live Status Strip -->
+    <div class="status-strip">
+      <div>
+        <span class="conn-dot" id="conn-dot"></span>
+        <span id="conn-text">待機中</span>
+      </div>
+      <div class="tabular" id="room-badge">未加入房間</div>
+    </div>
+
+    <!-- Dynamic App Mount -->
+    <section id="app-root" aria-live="polite"></section>
+  </main>
+
+  <div id="toast-bar" class="toast-bar" role="status" aria-live="assertive"></div>
+
+  <!-- QR Code Modal -->
+  <dialog id="dlg-qr" class="noir-dialog">
+    <div class="dialog-header">
+      <h2 class="dialog-title">📱 掃碼加入房間</h2>
+      <button type="button" class="dialog-close" data-close-dialog="dlg-qr" aria-label="關閉">✕</button>
+    </div>
+    <div class="dialog-body" style="text-align:center;">
+      <p id="qr-modal-subtitle" style="color:var(--text-muted); margin-bottom:14px;">用手機掃描 QR Code 或輸入房號 PIN 加入</p>
+      <div class="qr-box" id="qr-modal-canvas" style="min-width:210px; min-height:210px; margin:0 auto 14px;"></div>
+      <div class="pin-code tabular" id="qr-modal-pin" style="margin-bottom:12px;">----</div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-brass" id="btn-copy-join-link">📋 複製入房連結</button>
+        <button type="button" class="btn" data-close-dialog="dlg-qr">關閉</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Rules Modal -->
+  <dialog id="dlg-rules" class="noir-dialog">
+    <div class="dialog-header">
+      <h2 class="dialog-title">📖 遊戲規則・誰是卧底殺人版</h2>
+      <button type="button" class="dialog-close" data-close-dialog="dlg-rules" aria-label="關閉">✕</button>
+    </div>
+    <div class="dialog-body" style="display:grid; gap:12px; font-size:0.94rem;">
+      <div>
+        <strong style="color:var(--accent-brass);">1. 詞語分配（參考 Spyfall 比例）</strong>
+        <p style="color:var(--text-muted);">多數派（平民）獲派同一詞語，少數派（卧底）獲派極相近嘅另一個詞語（例：欖球 vs 美式足球、熊貓 vs 棕熊）。冇人知道自己係平民定卧底！</p>
+      </div>
+      <div>
+        <strong style="color:var(--accent-brass);">2. 白天發言（唔可以講大話）</strong>
+        <p style="color:var(--text-muted);">每回合所有存活玩家輪流描述自己嘅詞語，必須誠實描述，唔可以講大話。</p>
+      </div>
+      <div>
+        <strong style="color:var(--accent-brass);">3. 午夜殺人・誤判自爆</strong>
+        <p style="color:var(--text-muted);">發言後進入夜晚。覺得自己係卧底嘅玩家可以選擇出手殺一位玩家：<strong>如果真係卧底，殺人成功（目標陣亡）；如果唔係卧底（平民誤判），出手者自爆死！</strong></p>
+      </div>
+      <div>
+        <strong style="color:var(--accent-brass);">4. 死者身份保密 &amp; 公投（最多票即死）</strong>
+        <p style="color:var(--text-muted);">天光後只公佈邊個陣亡，<strong>全程唔公佈死者身份同死因（被殺定自爆）</strong>。接著討論投票，<strong>最多票者出局（唔洗過半）</strong>，平票則平安日無人出局。</p>
+      </div>
+      <div>
+        <strong style="color:var(--accent-brass);">5. 兩種遊玩模式</strong>
+        <p style="color:var(--text-muted);"><strong>🎭 主持人模式：</strong>主持唔落場，夜晚全員合眼，想出手者唔開眼直接指人，由主持用手機記錄並叫人開眼結算。<br><strong>📱 無主持人模式：</strong>房主一齊玩，夜晚與投票全程靠每人部手機秘密操作。</p>
+      </div>
+      <div>
+        <strong style="color:var(--accent-brass);">6. 勝負條件</strong>
+        <p style="color:var(--text-muted);">所有卧底陣亡 → <strong>平民獲勝</strong>；存活卧底過半數（預設 &gt;50%，可於設定調整） → <strong>卧底獲勝</strong>。</p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Settings & Word Bank Modal -->
+  <dialog id="dlg-settings" class="noir-dialog">
+    <div class="dialog-header">
+      <h2 class="dialog-title">⚙️ 設定與題庫管理</h2>
+      <button type="button" class="dialog-close" data-close-dialog="dlg-settings" aria-label="關閉">✕</button>
+    </div>
+    <div class="dialog-body">
+      <div class="field-group">
+        <label class="field-label" for="set-spy-count">卧底人數（預設按 Spyfall 比例自動計算）</label>
+        <select id="set-spy-count" class="select">
+          <option value="auto">自動比例（3-5人:1 / 6-8人:2 / 9-11人:3 / 12+人:4）</option>
+          <option value="1">固定 1 名卧底</option>
+          <option value="2">固定 2 名卧底</option>
+          <option value="3">固定 3 名卧底</option>
+          <option value="4">固定 4 名卧底</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="set-win-rule">卧底獲勝條件</label>
+        <select id="set-win-rule" class="select">
+          <option value="strict_majority">嚴格過半數（存活卧底 &gt; 存活總數一半）</option>
+          <option value="parity">達半數即勝（存活卧底 ≥ 存活平民）</option>
+        </select>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+        <div class="field-group">
+          <label class="field-label" for="set-describe-sec">發言秒數</label>
+          <input id="set-describe-sec" type="number" class="input tabular" min="30" max="600" value="180">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="set-night-sec">夜晚秒數</label>
+          <input id="set-night-sec" type="number" class="input tabular" min="15" max="180" value="45">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="set-vote-sec">投票秒數</label>
+          <input id="set-vote-sec" type="number" class="input tabular" min="20" max="300" value="90">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">自訂詞語對（每行一組，格式：<code>詞語A,詞語B</code>，會優先加入題庫）</label>
+        <textarea id="set-custom-words" class="textarea" rows="5" placeholder="欖球,美式足球
+熊貓,棕熊
+聖誕節,復活節"></textarea>
+        <div id="json-dropzone" class="dropzone">
+          📂 拖放 JSON 題庫檔到此處，或按 Ctrl/Cmd+V 貼上 JSON 陣列 <code>[{"a":"...","b":"..."}]</code>
+        </div>
+      </div>
+
+      <div id="settings-status" role="status" aria-live="polite" style="font-size:0.86rem; min-height:20px; margin-top:8px; color:var(--accent-teal);"></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-sm" id="btn-export-words">⬇️ 匯出題庫 JSON</button>
+        <button type="button" class="btn btn-brass" id="btn-save-settings">💾 儲存並套用</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Host Control Console Modal -->
+  <dialog id="dlg-host" class="noir-dialog">
+    <div class="dialog-header">
+      <h2 class="dialog-title">🛠️ 主持後台（控制與緊急調整）</h2>
+      <button type="button" class="dialog-close" data-close-dialog="dlg-host" aria-label="關閉">✕</button>
+    </div>
+    <div class="dialog-body" id="host-console-body">
+      <p style="color:var(--text-muted);">尚未加入房間或你並非主持人／房主。</p>
+    </div>
+  </dialog>
+
+  <!-- Lightweight QR Code Library (CDN with clean fallback) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" defer=""></script>
+  
+
+  <script>
+    // CRITICAL: Capture clean pre-init HTML snapshot BEFORE any DOM mutation!
+    const INITIAL_HTML_SNAPSHOT = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+    const GAME_CONFIG = {
+      slug: 'undercover-midnight',
+      title: '誰是卧底・殺人版',
+      minPlayers: 3,
+      maxPlayers: 20,
+      wsPingIntervalMs: 20000,
+      wsReconnectBaseMs: 1200,
+      maxReconnectDelayMs: 10000,
+      storageKey: 'undercover_midnight_session_v1',
+      customWordsKey: 'undercover_midnight_custom_words_v1',
+    };
+
+    // Safe localStorage wrapper (never throws in Safari Private Mode or full quota)
+    const safeStorage = (() => {
+      const mem = {};
+      return {
+        get(key) {
+          try {
+            const v = window.localStorage.getItem(key);
+            return v !== null ? v : (mem[key] ?? null);
+          } catch (_e) {
+            return mem[key] ?? null;
+          }
+        },
+        set(key, val) {
+          mem[key] = String(val);
+          try { window.localStorage.setItem(key, String(val)); } catch (_e) { /* fallback in mem */ }
+        },
+        remove(key) {
+          delete mem[key];
+          try { window.localStorage.removeItem(key); } catch (_e) { /* ignore */ }
+        },
+      };
+    })();
+
+    // Screen Wake Lock (prevents mobile screen sleep mid-game)
+    let wakeLockSentinel = null;
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator)) return;
+      try {
+        if (wakeLockSentinel) return;
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+      } catch (_err) {
+        // Graceful silent degradation on unsupported browsers
+      }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && app.state && app.state.phase !== 'LOBBY') {
+        requestWakeLock();
+      }
+    });
+
+    // Synthesized Web Audio SFX (zero external MP3 dependencies)
+    const SFX = (() => {
+      let ctx = null;
+      function getCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+      function playTone(freq, dur, type = 'sine', gainVal = 0.08, delay = 0) {
+        const ac = getCtx();
+        if (!ac) return;
+        try {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ac.currentTime + delay);
+          g.gain.setValueAtTime(0.001, ac.currentTime + delay);
+          g.gain.exponentialRampToValueAtTime(gainVal, ac.currentTime + delay + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + delay + dur);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(ac.currentTime + delay);
+          osc.stop(ac.currentTime + delay + dur + 0.02);
+        } catch (_e) {}
+      }
+      return {
+        click() { playTone(520, 0.06, 'triangle', 0.05); },
+        night() { playTone(220, 0.35, 'sine', 0.08, 0); playTone(165, 0.55, 'sine', 0.09, 0.18); },
+        dawn() { playTone(392, 0.2, 'triangle', 0.08, 0); playTone(523.25, 0.35, 'triangle', 0.08, 0.14); },
+        victory() {
+          playTone(523.25, 0.18, 'triangle', 0.09, 0);
+          playTone(659.25, 0.18, 'triangle', 0.09, 0.12);
+          playTone(783.99, 0.4, 'triangle', 0.1, 0.24);
+        },
+        alert() { playTone(260, 0.16, 'sawtooth', 0.06, 0); playTone(200, 0.22, 'sawtooth', 0.06, 0.12); },
+      };
+    })();
+
+    // App Runtime State
+    const app = {
+      ws: null,
+      pin: null,
+      token: null,
+      role: null, // 'host' | 'player'
+      playerId: null,
+      state: null,
+      prevPhase: null,
+      pingTimer: null,
+      reconnectTimer: null,
+      reconnectAttempts: 0,
+      countdownTimer: null,
+      // Local UI interaction state (never mutated by server)
+      showSpoilers: false,
+      wordRevealed: false,
+      selectedNightTargetId: null,
+      hostSelectedActorId: '',
+      hostSelectedTargetId: '',
+      selectedVoteTargetId: undefined, // undefined = not picked, null = abstain, string = playerId
+      toastTimer: null,
+      intentionalClose: false,
+      hasJoined: false,
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast-bar');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.toggle('error', Boolean(isError));
+      el.classList.add('show');
+      if (app.toastTimer) clearTimeout(app.toastTimer);
+      app.toastTimer = setTimeout(() => el.classList.remove('show'), 3600);
+    }
+
+    function setConnectionStatus(status, text) {
+      const dot = document.getElementById('conn-dot');
+      const label = document.getElementById('conn-text');
+      if (dot) {
+        dot.classList.remove('ok', 'err');
+        if (status === 'ok') dot.classList.add('ok');
+        if (status === 'err') dot.classList.add('err');
+      }
+      if (label) label.textContent = text;
+    }
+
+    function getJoinUrl(pin) {
+      const url = new URL(window.location.href);
+      url.search = pin ? `?pin=${encodeURIComponent(pin)}` : '';
+      url.hash = '';
+      return url.toString();
+    }
+
+    function generatePin() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 4; i++) {
+        out += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return out;
+    }
+
+    function getOrCreateToken() {
+      let tok = app.token;
+      if (!tok) {
+        tok = 'tok_' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+        app.token = tok;
+      }
+      return tok;
+    }
+
+    function saveSession() {
+      if (!app.pin || !app.token) return;
+      safeStorage.set(GAME_CONFIG.storageKey, JSON.stringify({
+        pin: app.pin,
+        token: app.token,
+        role: app.role,
+        playerId: app.playerId,
+      }));
+    }
+
+    function clearSession() {
+      safeStorage.remove(GAME_CONFIG.storageKey);
+    }
+
+    function renderQrInto(container, text, size = 140) {
+      if (!container) return;
+      container.innerHTML = '';
+      if (typeof window.QRCode === 'function') {
+        try {
+          new window.QRCode(container, {
+            text,
+            width: size,
+            height: size,
+            colorDark: '#0E1016',
+            colorLight: '#FFFFFF',
+            correctLevel: window.QRCode.CorrectLevel.M,
+          });
+          return;
+        } catch (_e) {}
+      }
+      // Clean fallback if offline/CDN blocked
+      container.innerHTML = `<div style="color:#0E1016;font-size:0.78rem;padding:8px;text-align:center;max-width:${size}px;word-break:break-all;"><strong>PIN 碼入房</strong><br>${escapeHtml(text)}</div>`;
+    }
+
+    // WebSocket Networking
+    function connectRoom(pin, initialAction, isReconnect = false) {
+      cleanupSocket();
+      app.intentionalClose = false;
+      if (!isReconnect) app.hasJoined = false;
+      const targetPin = pin.toUpperCase();
+      app.pin = targetPin;
+      setConnectionStatus('pending', `連線至房間 ${targetPin}...`);
+
+      const isLocalFile = window.location.protocol === 'file:';
+      if (isLocalFile) {
+        app.pin = null;
+        setConnectionStatus('err', '本機檔案模式（需部署至 Cloudflare Workers 先可多人連線）');
+        showToast('偵測到 file:// 本機模式：請部署至 Cloudflare Workers 或執行 npx wrangler dev 測試多人連線！', true);
+        return;
+      }
+
+      const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const wsUrl = `${wsProto}//${window.location.host}/ws/${encodeURIComponent(targetPin)}`;
+
+      try {
+        const ws = new WebSocket(wsUrl);
+        app.ws = ws;
+
+        ws.addEventListener('open', () => {
+          if (app.ws !== ws) return;
+          app.reconnectAttempts = 0;
+          setConnectionStatus('ok', `已連線・房間 ${targetPin}`);
+          startPing();
+          ws.send(JSON.stringify(initialAction));
+        });
+
+        ws.addEventListener('message', (ev) => {
+          if (app.ws !== ws) return;
+          try {
+            const msg = JSON.parse(ev.data);
+            handleServerMessage(msg);
+          } catch (_e) {
+            showToast('收到無效的伺服器訊息', true);
+          }
+        });
+
+        ws.addEventListener('close', () => {
+          if (app.ws !== ws) return;
+          stopPing();
+          if (app.intentionalClose) return;
+          if (!app.hasJoined) {
+            app.pin = null;
+            setConnectionStatus('err', '無法連線至房間');
+            return;
+          }
+          setConnectionStatus('err', '連線中斷・嘗試重連中...');
+          scheduleReconnect();
+        });
+
+        ws.addEventListener('error', () => {
+          if (app.ws !== ws) return;
+          setConnectionStatus('err', 'WebSocket 連線異常');
+        });
+      } catch (err) {
+        app.pin = null;
+        setConnectionStatus('err', '無法建立連線');
+        showToast('連線失敗：' + (err?.message || '請檢查網絡'), true);
+      }
+    }
+
+    function cleanupSocket() {
+      app.intentionalClose = true;
+      stopPing();
+      if (app.reconnectTimer) {
+        clearTimeout(app.reconnectTimer);
+        app.reconnectTimer = null;
+      }
+      if (app.ws) {
+        try { app.ws.close(); } catch (_e) {}
+        app.ws = null;
+      }
+    }
+
+    function startPing() {
+      stopPing();
+      app.pingTimer = setInterval(() => {
+        if (app.ws && app.ws.readyState === WebSocket.OPEN) {
+          app.ws.send(JSON.stringify({ type: 'ping' }));
+        }
+      }, GAME_CONFIG.wsPingIntervalMs);
+    }
+
+    function stopPing() {
+      if (app.pingTimer) {
+        clearInterval(app.pingTimer);
+        app.pingTimer = null;
+      }
+    }
+
+    function scheduleReconnect() {
+      if (!app.hasJoined || !app.pin || !app.token) return;
+      app.reconnectAttempts += 1;
+      const delay = Math.min(
+        GAME_CONFIG.wsReconnectBaseMs * Math.pow(1.5, app.reconnectAttempts - 1),
+        GAME_CONFIG.maxReconnectDelayMs
+      );
+      app.reconnectTimer = setTimeout(() => {
+        connectRoom(app.pin, {
+          type: 'join_room',
+          pin: app.pin,
+          token: app.token,
+        }, true);
+      }, delay);
+    }
+
+    function sendAction(payload) {
+      if (!app.ws || app.ws.readyState !== WebSocket.OPEN) {
+        showToast('尚未連線至伺服器，請稍候再試。', true);
+        return false;
+      }
+      app.ws.send(JSON.stringify(payload));
+      return true;
+    }
+
+    function handleServerMessage(msg) {
+      if (!msg || !msg.type) return;
+      if (msg.type === 'pong') return;
+
+      if (msg.type === 'error') {
+        SFX.alert();
+        showToast(msg.message || '操作失敗', true);
+        return;
+      }
+
+      if (msg.type === 'kicked') {
+        SFX.alert();
+        showToast(msg.message || '你已被移出房間', true);
+        leaveRoom();
+        return;
+      }
+
+      if (msg.type === 'joined') {
+        app.hasJoined = true;
+        app.role = msg.role;
+        app.playerId = msg.playerId || null;
+        app.token = msg.token;
+        app.pin = msg.pin;
+        saveSession();
+        // Update URL with pin cleanly
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('pin', app.pin);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_e) {}
+        return;
+      }
+
+      if (msg.type === 'state') {
+        const nextState = msg.state;
+        const phaseChanged = app.prevPhase !== nextState.phase;
+        if (phaseChanged) {
+          app.wordRevealed = false;
+          app.selectedNightTargetId = null;
+          app.selectedVoteTargetId = undefined;
+          app.hostSelectedActorId = '';
+          app.hostSelectedTargetId = '';
+          if (nextState.phase === 'NIGHT') SFX.night();
+          else if (nextState.phase === 'NIGHT_RESULT') SFX.dawn();
+          else if (nextState.phase === 'GAME_OVER') SFX.victory();
+          if (nextState.phase !== 'LOBBY') requestWakeLock();
+        }
+        app.prevPhase = nextState.phase;
+        app.state = nextState;
+        if (msg.notice) showToast(msg.notice);
+        render();
+      }
+    }
+
+    function leaveRoom() {
+      cleanupSocket();
+      clearSession();
+      app.hasJoined = false;
+      app.pin = null;
+      app.state = null;
+      app.prevPhase = null;
+      app.role = null;
+      app.playerId = null;
+      setConnectionStatus('idle', '待機中');
+      render();
+    }
+
+    // Countdown Timer Cleanup & Rendering
+    function stopCountdown() {
+      if (app.countdownTimer) {
+        clearInterval(app.countdownTimer);
+        app.countdownTimer = null;
+      }
+    }
+
+    function startCountdownIfNeeded() {
+      stopCountdown();
+      const s = app.state;
+      if (!s || !s.phaseEndsAt) return;
+      const update = () => {
+        const el = document.getElementById('phase-timer');
+        if (!el) return;
+        const remain = Math.max(0, Math.ceil((s.phaseEndsAt - Date.now()) / 1000));
+        const mm = String(Math.floor(remain / 60)).padStart(2, '0');
+        const ss = String(remain % 60).padStart(2, '0');
+        el.textContent = `⏱️ ${mm}:${ss}`;
+        if (remain <= 10 && remain > 0) el.style.color = 'var(--accent-crimson)';
+      };
+      update();
+      app.countdownTimer = setInterval(update, 500);
+    }
+
+    // Main Render Router
+    function render() {
+      stopCountdown();
+      const root = document.getElementById('app-root');
+      const badge = document.getElementById('room-badge');
+      if (!root) return;
+
+      if (!app.state) {
+        if (badge) badge.textContent = '未加入房間';
+        root.innerHTML = renderLanding();
+        bindLandingEvents();
+        renderHostConsole();
+        return;
+      }
+
+      const s = app.state;
+      const modeLabel = s.mode === 'host' ? '🎭 主持模式' : '📱 全手機模式';
+      if (badge) badge.textContent = `${modeLabel}・PIN ${s.pin}`;
+
+      switch (s.phase) {
+        case 'LOBBY':
+          root.innerHTML = renderLobby(s);
+          bindLobbyEvents(s);
+          break;
+        case 'DESCRIBE':
+          root.innerHTML = renderDescribe(s);
+          bindDescribeEvents(s);
+          break;
+        case 'NIGHT':
+          root.innerHTML = renderNight(s);
+          bindNightEvents(s);
+          break;
+        case 'NIGHT_RESULT':
+          root.innerHTML = renderNightResult(s);
+          bindNightResultEvents(s);
+          break;
+        case 'VOTE':
+          root.innerHTML = renderVote(s);
+          bindVoteEvents(s);
+          break;
+        case 'VOTE_RESULT':
+          root.innerHTML = renderVoteResult(s);
+          bindVoteResultEvents(s);
+          break;
+        case 'GAME_OVER':
+          root.innerHTML = renderGameOver(s);
+          bindGameOverEvents(s);
+          break;
+        default:
+          root.innerHTML = `<div class="noir-card">未知遊戲階段：${escapeHtml(s.phase)}</div>`;
+      }
+
+      startCountdownIfNeeded();
+      renderHostConsole();
+    }
+
+    // 1. Landing View
+    function renderLanding() {
+      const urlPin = new URLSearchParams(window.location.search).get('pin') || '';
+      return `
+        <div class="phase-banner">
+          <div class="phase-banner-inner">
+            <h1 class="phase-title">午夜推理館・誰是卧底殺人版</h1>
+            <p class="phase-sub">詞語相近・真假難分・午夜出手・誤判自爆</p>
+          </div>
+        </div>
+
+        <div class="noir-card">
+          <div class="card-heading"><span>🚪 加入現有房間</span><span class="badge badge-brass">玩家入口</span></div>
+          <div class="field-group">
+            <label class="field-label" for="join-pin">4 位數房號 PIN</label>
+            <input id="join-pin" class="input input-pin tabular" maxlength="8" placeholder="例如：A7K9" value="${escapeHtml(urlPin.toUpperCase())}">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="join-name">你的暱稱</label>
+            <input id="join-name" class="input" maxlength="16" placeholder="輸入團契名字／花名">
+          </div>
+          <button type="button" class="btn btn-brass btn-block" id="btn-join-room">🚪 加入房間</button>
+        </div>
+
+        <div class="noir-card">
+          <div class="card-heading"><span>🕯️ 建立新房間</span><span class="badge badge-violet">雙模式支援</span></div>
+          <div class="field-group">
+            <label class="field-label" for="create-name">開房者名稱（主持人或房主）</label>
+            <input id="create-name" class="input" maxlength="16" placeholder="輸入你的名字">
+          </div>
+          <div class="mode-grid">
+            <div class="mode-option">
+              <div>
+                <h3>🎭 主持人模式</h3>
+                <p>主持唔落場，開房產生 QR Code &amp; PIN；夜晚全體合眼，卧底唔開眼只係指人，由主持喺手機 mark 低再天光結算。</p>
+              </div>
+              <button type="button" class="btn btn-violet btn-block" id="btn-create-host">🎭 主持人開房</button>
+            </div>
+            <div class="mode-option">
+              <div>
+                <h3>📱 無主持人模式</h3>
+                <p>其中一位玩家做房主開房並一齊抽詞；發言、午夜秘密殺人、公投全程靠每人部手機自動運作！</p>
+              </div>
+              <button type="button" class="btn btn-brass btn-block" id="btn-create-hostless">📱 玩家開房（無主持）</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindLandingEvents() {
+      const btnJoin = document.getElementById('btn-join-room');
+      const btnHost = document.getElementById('btn-create-host');
+      const btnHostless = document.getElementById('btn-create-hostless');
+
+      if (btnJoin) {
+        btnJoin.addEventListener('click', () => {
+          SFX.click();
+          const pin = (document.getElementById('join-pin')?.value || '').trim().toUpperCase();
+          const name = (document.getElementById('join-name')?.value || '').trim();
+          if (pin.length < 4) return showToast('請輸入 4 位數房號 PIN', true);
+          if (!name) return showToast('請輸入你的暱稱', true);
+          const token = getOrCreateToken();
+          connectRoom(pin, { type: 'join_room', pin, name, token });
+        });
+      }
+
+      if (btnHost) {
+        btnHost.addEventListener('click', () => {
+          SFX.click();
+          const name = (document.getElementById('create-name')?.value || '').trim() || '主持人';
+          const pin = generatePin();
+          const token = getOrCreateToken();
+          connectRoom(pin, { type: 'create_room', pin, mode: 'host', name, token });
+        });
+      }
+
+      if (btnHostless) {
+        btnHostless.addEventListener('click', () => {
+          SFX.click();
+          const name = (document.getElementById('create-name')?.value || '').trim();
+          if (!name) return showToast('無主持人模式房主都要落場玩，請先輸入你的名字！', true);
+          const pin = generatePin();
+          const token = getOrCreateToken();
+          connectRoom(pin, { type: 'create_room', pin, mode: 'hostless', name, token });
+        });
+      }
+    }
+
+    // 2. Lobby View
+    function renderLobby(s) {
+      const spyCountDisplay = s.settings.spyCount
+        ? `${s.settings.spyCount} 名（手動）`
+        : `${s.recommendedSpyCount} 名（Spyfall 自動比例）`;
+      const winRuleLabel = s.settings.winRule === 'parity' ? '達半數即勝 (≥50%)' : '過半數獲勝 (>50%)';
+      const canStart = s.players.length >= GAME_CONFIG.minPlayers;
+
+      return `
+        <div class="phase-banner">
+          <div class="phase-banner-inner">
+            <h1 class="phase-title">等待大廳・集結玩家</h1>
+            <p class="phase-sub">${s.mode === 'host' ? `主持人：${escapeHtml(s.hostName || '主持人')}（不落場）` : '無主持人全手機模式・房主一同落場'}</p>
+          </div>
+        </div>
+
+        <div class="noir-card">
+          <div class="pin-hero">
+            <div>
+              <div style="font-size:0.84rem; color:var(--text-muted);">房間 PIN 碼</div>
+              <div class="pin-code tabular">${escapeHtml(s.pin)}</div>
+              <button type="button" class="btn btn-sm" id="btn-lobby-copy" style="margin-top:8px;">📋 複製入房連結</button>
+            </div>
+            <div class="qr-box" id="lobby-qr-box"></div>
+          </div>
+
+          <div class="card-heading">
+            <span>👥 已加入玩家（${s.players.length} / ${GAME_CONFIG.maxPlayers}）</span>
+            <span class="badge badge-brass">最少 ${GAME_CONFIG.minPlayers} 人開局</span>
+          </div>
+
+          <div class="roster-grid">
+            ${s.players.length === 0 ? '<p style="color:var(--text-muted); grid-column:1/-1;">正等待玩家掃碼入房...</p>' : s.players.map((p) => `
+              <div class="player-pill ${p.id === s.myPlayerId ? 'me' : ''}">
+                <span>
+                  <span class="conn-dot ${p.connected ? 'ok' : 'err'}" style="width:7px;height:7px;"></span>
+                  ${escapeHtml(p.name)}
+                  ${p.isCreator ? '<span class="badge badge-brass">房主</span>' : ''}
+                </span>
+                ${s.isController && !p.isCreator ? `<button type="button" class="btn btn-sm" data-kick-id="${escapeHtml(p.id)}" title="移除" style="min-height:28px;padding:2px 7px;">✕</button>` : ''}
+              </div>
+            `).join('')}
+          </div>
+
+          <div style="margin-top:14px; padding:10px 12px; border-radius:10px; background:#0E1016; font-size:0.86rem; color:var(--text-muted); display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between;">
+            <span>🕵️ 卧底設定：<strong style="color:var(--text-primary);">${escapeHtml(spyCountDisplay)}</strong></span>
+            <span>🏆 勝出規則：<strong style="color:var(--text-primary);">${escapeHtml(winRuleLabel)}</strong></span>
+          </div>
+
+          ${s.isController ? `
+            <div class="btn-row" style="margin-top:16px;">
+              <button type="button" class="btn" id="btn-lobby-settings">⚙️ 調整設定／題庫</button>
+              <button type="button" class="btn btn-brass" id="btn-start-game" ${canStart ? '' : 'disabled'}>🎬 開始遊戲</button>
+            </div>
+          ` : `
+            <p style="text-align:center; color:var(--text-muted); margin-top:16px;">⏳ 等待${s.mode === 'host' ? '主持人' : '房主'}按「開始遊戲」...</p>
+          `}
+        </div>
+      `;
+    }
+
+    function bindLobbyEvents(s) {
+      renderQrInto(document.getElementById('lobby-qr-box'), getJoinUrl(s.pin), 124);
+      document.getElementById('btn-lobby-copy')?.addEventListener('click', () => copyJoinLink(s.pin));
+      document.getElementById('btn-lobby-settings')?.addEventListener('click', () => openSettingsModal());
+      document.getElementById('btn-start-game')?.addEventListener('click', () => {
+        SFX.click();
+        sendAction({ type: 'start_game' });
+      });
+      document.querySelectorAll('[data-kick-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sendAction({ type: 'kick_player', playerId: btn.getAttribute('data-kick-id') });
+        });
+      });
+    }
+
+    // Helper: Render Tarot Word Card (for Players)
+    function renderTarotWordCard(word, isAlive) {
+      if (!word) return '';
+      return `
+        <div class="tarot-stage">
+          <div class="tarot-card ${app.wordRevealed ? 'revealed' : ''}" id="tarot-word-card" role="button" tabindex="0" aria-pressed="${app.wordRevealed ? 'true' : 'false'}" aria-label="按住或點擊查閱秘密詞語">
+            <div class="tarot-face tarot-front">
+              <div style="font-size:2.2rem;">🃏</div>
+              <div style="font-family:var(--font-display); font-size:1.15rem; color:var(--accent-brass); margin-top:6px;">秘密詞語牌</div>
+              <div class="tarot-hint" style="margin-top:6px;">按住（或點擊）翻牌偷睇你嘅詞語<br>防偷窺設計・切勿畀隔離見到</div>
+              ${!isAlive ? '<span class="badge badge-crimson" style="margin-top:10px;">👻 你已陣亡（只可旁觀）</span>' : ''}
+            </div>
+            <div class="tarot-face tarot-back">
+              <div class="tarot-hint">你的詞語係（唔知自己係平民定卧底）</div>
+              <div class="tarot-word">${escapeHtml(word)}</div>
+              <div class="tarot-hint">放手／再點擊即刻蓋返牌</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindTarotEvents() {
+      const card = document.getElementById('tarot-word-card');
+      if (!card) return;
+      let pressStart = 0;
+      let openedByHold = false;
+      const setRevealed = (val) => {
+        app.wordRevealed = Boolean(val);
+        card.classList.toggle('revealed', app.wordRevealed);
+        card.setAttribute('aria-pressed', app.wordRevealed ? 'true' : 'false');
+      };
+      card.addEventListener('pointerdown', (e) => {
+        if (e.button && e.button !== 0) return;
+        pressStart = Date.now();
+        if (!app.wordRevealed) {
+          openedByHold = true;
+          setRevealed(true);
+          SFX.click();
+        } else {
+          openedByHold = false;
+        }
+      });
+      const finishHold = () => {
+        if (!pressStart) return;
+        const heldMs = Date.now() - pressStart;
+        pressStart = 0;
+        if (openedByHold && heldMs >= 220) {
+          setRevealed(false);
+        } else if (!openedByHold && heldMs < 220) {
+          setRevealed(false);
+          SFX.click();
+        }
+        openedByHold = false;
+      };
+      card.addEventListener('pointerup', finishHold);
+      card.addEventListener('pointercancel', () => { pressStart = 0; if (openedByHold) setRevealed(false); openedByHold = false; });
+      card.addEventListener('pointerleave', () => { if (pressStart && openedByHold) { pressStart = 0; setRevealed(false); openedByHold = false; } });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setRevealed(!app.wordRevealed);
+          SFX.click();
+        }
+      });
+    }
+
+    // Helper: Host Spoiler Panel (Host Mode ONLY)
+    function renderHostSpoilerPanel(s) {
+      if (s.myRoleType !== 'host' || !s.hostSecrets) return '';
+      const hs = s.hostSecrets;
+      return `
+        <div class="spoiler-box">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <strong style="color:#DDD6FE;">👁️ 主持人專用底牌（防劇透遮罩）</strong>
+            <button type="button" class="btn btn-sm btn-violet" id="btn-toggle-spoilers">
+              ${app.showSpoilers ? '🙈 隱藏底牌' : '👁️ 顯示底牌'}
+            </button>
+          </div>
+          ${app.showSpoilers ? `
+            <div style="margin-top:10px; font-size:0.9rem; display:grid; gap:6px;">
+              <div>多數派（平民）：<strong style="color:var(--accent-teal);">${escapeHtml(hs.majorityWord)}</strong>　｜　少數派（卧底）：<strong style="color:var(--accent-crimson);">${escapeHtml(hs.minorityWord)}</strong></div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;">
+                ${s.players.map((p) => {
+                  const info = hs.rolesById[p.id];
+                  const isSpy = info && info.role === 'undercover';
+                  return `<span class="badge ${isSpy ? 'badge-crimson' : 'badge-teal'}">${escapeHtml(p.name)}：${isSpy ? '卧底' : '平民'}${p.alive ? '' : ' (已死)'}</span>`;
+                }).join('')}
+              </div>
+              ${hs.lastNightSecret && hs.lastNightSecret.actions.length > 0 ? `
+                <div style="margin-top:6px; padding-top:6px; border-top:1px solid rgba(139,92,246,0.3); font-size:0.84rem; color:#E2D9F3;">
+                  <strong>昨晚暗殺紀錄（僅主持可見）：</strong>
+                  ${hs.lastNightSecret.actions.map((a) => `
+                    <div>• ${escapeHtml(a.actorName)}（${a.actorRole === 'undercover' ? '真卧底' : '平民'}）→ 指殺 ${escapeHtml(a.targetName)}：<strong>${a.outcome === 'kill_success' ? '殺人成功' : '誤判自爆'}</strong></div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          ` : `<p style="font-size:0.84rem; color:var(--text-muted); margin-top:6px;">已隱藏，避免身旁團友偷睇螢幕。</p>`}
+        </div>
+      `;
+    }
+
+    function bindHostSpoilerToggle() {
+      document.getElementById('btn-toggle-spoilers')?.addEventListener('click', () => {
+        app.showSpoilers = !app.showSpoilers;
+        render();
+      });
+    }
+
+    // 3. DESCRIBE View
+    function renderDescribe(s) {
+      const orderPlayers = s.speakingOrder
+        .map((id) => s.players.find((p) => p.id === id))
+        .filter((p) => p && p.alive);
+
+      return `
+        <div class="phase-banner">
+          <div class="phase-banner-inner">
+            <h1 class="phase-title">第 ${s.round} 回合・輪流描述</h1>
+            <p class="phase-sub">每人誠實描述自己嘅詞語（唔可以講大話）　<span id="phase-timer" class="tabular" style="color:var(--accent-brass); font-weight:700;"></span></p>
+          </div>
+        </div>
+
+        ${s.myRoleType === 'player' ? renderTarotWordCard(s.myWord, s.myAlive) : ''}
+
+        <div class="noir-card">
+          <div class="card-heading">
+            <span>🗣️ 建議發言順序</span>
+            <span class="badge badge-teal">存活 ${s.aliveCount} 人</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            ${orderPlayers.map((p, idx) => `
+              <div class="player-pill ${p.id === s.myPlayerId ? 'me' : ''}" style="padding:7px 11px;">
+                <span><strong style="color:var(--accent-brass);">${idx + 1}.</strong> ${escapeHtml(p.name)}</span>
+              </div>
+            `).join('')}
+          </div>
+          ${renderHostSpoilerPanel(s)}
+          ${s.isController ? `
+            <div style="margin-top:16px;">
+              <button type="button" class="btn btn-violet btn-block" id="btn-to-night">🌙 全員發言完畢・進入夜晚殺人階段</button>
+            </div>
+          ` : `
+            <p style="text-align:center; color:var(--text-muted); margin-top:14px; font-size:0.9rem;">聽清楚每個人嘅描述，判斷自己係平民定卧底...</p>
+          `}
+        </div>
+      `;
+    }
+
+    function bindDescribeEvents() {
+      bindTarotEvents();
+      bindHostSpoilerToggle();
+      document.getElementById('btn-to-night')?.addEventListener('click', () => {
+        SFX.click();
+        sendAction({ type: 'advance_to_night' });
+      });
+    }
+
+    // 4. NIGHT View (Dual Mode!)
+    function renderNight(s) {
+      const alivePlayers = s.players.filter((p) => p.alive);
+
+      // HOST MODE: Host Phone UI
+      if (s.mode === 'host' && s.myRoleType === 'host') {
+        const marks = s.hostNightMarks || [];
+        return `
+          <div class="phase-banner">
+            <div class="phase-banner-inner">
+              <h1 class="phase-title">🌙 第 ${s.round} 夜・主持人記錄台</h1>
+              <p class="phase-sub">全員合埋雙眼・覺得自己係卧底者唔開眼直接指人，由你喺手機 Mark 低</p>
+            </div>
+          </div>
+
+          <div class="noir-card noir-card-violet">
+            <div class="card-heading"><span>✍️ 記錄夜間指人行動</span><span class="badge badge-violet">可記多人或零人</span></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div class="field-group">
+                <label class="field-label" for="host-actor-select">出手玩家（自認卧底）</label>
+                <select id="host-actor-select" class="select">
+                  <option value="">-- 選擇出手者 --</option>
+                  ${alivePlayers.map((p) => `<option value="${escapeHtml(p.id)}" ${app.hostSelectedActorId === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="host-target-select">被指目標</label>
+                <select id="host-target-select" class="select">
+                  <option value="">-- 選擇目標 --</option>
+                  ${alivePlayers.map((p) => `<option value="${escapeHtml(p.id)}" ${app.hostSelectedTargetId === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <button type="button" class="btn btn-crimson btn-block" id="btn-host-add-mark">➕ 記低呢次出手</button>
+
+            <div style="margin-top:16px;">
+              <div style="font-size:0.88rem; color:var(--text-muted); margin-bottom:6px;">今晚已記錄行動（${marks.length} 宗）：</div>
+              ${marks.length === 0 ? '<p style="font-size:0.88rem; color:var(--text-muted); padding:10px; background:#0E1016; border-radius:8px;">暫未有人出手（直接結算即為平安夜）</p>' : marks.map((m) => {
+                const actor = s.players.find((p) => p.id === m.actorId);
+                const target = s.players.find((p) => p.id === m.targetId);
+                return `
+                  <div class="mark-row">
+                    <span>🗡️ <strong>${escapeHtml(actor?.name || '?')}</strong> 指殺 <strong>${escapeHtml(target?.name || '?')}</strong></span>
+                    <button type="button" class="btn btn-sm" data-remove-mark="${escapeHtml(m.actorId)}">移除</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            ${renderHostSpoilerPanel(s)}
+
+            <div style="margin-top:18px;">
+              <button type="button" class="btn btn-brass btn-block" id="btn-resolve-night">☀️ Mark 好晒・叫大家開眼並結算</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // HOST MODE: Player Phone UI (Eyes Closed Curtain)
+      if (s.mode === 'host') {
+        return `
+          <div class="phase-banner">
+            <div class="phase-banner-inner">
+              <h1 class="phase-title">🌙 午夜降臨</h1>
+              <p class="phase-sub">請聽從主持人指示</p>
+            </div>
+          </div>
+          <div class="night-curtain">
+            <div class="night-moon">🌑</div>
+            <h2 style="font-family:var(--font-display); color:var(--accent-brass); margin-bottom:10px;">全體請合埋雙眼</h2>
+            <p style="color:var(--text-muted); max-width:420px; margin:0 auto;">
+              如果你覺得自己係卧底，請保持<strong>唔開眼</strong>，直接舉手／指住你想殺嘅人，等主持人記低後再放低手。
+            </p>
+            <p style="color:#FCA5A5; font-size:0.88rem; margin-top:14px;">⚠️ 真卧底殺人成功；平民誤判出手會當場自爆！</p>
+          </div>
+        `;
+      }
+
+      // HOSTLESS MODE: Mobile Secret Night Action
+      const np = s.nightProgress || { submittedCount: 0, totalAlive: alivePlayers.length };
+      const otherAlive = alivePlayers.filter((p) => p.id !== s.myPlayerId);
+
+      if (!s.myAlive) {
+        return `
+          <div class="phase-banner">
+            <div class="phase-banner-inner">
+              <h1 class="phase-title">🌙 第 ${s.round} 夜・午夜行動中</h1>
+              <p class="phase-sub tabular">進度：${np.submittedCount} / ${np.totalAlive} 位存活玩家已完成決定　<span id="phase-timer"></span></p>
+            </div>
+          </div>
+          <div class="night-curtain">
+            <div class="night-moon">👻</div>
+            <h2 style="font-family:var(--font-display); color:var(--accent-brass);">你已陣亡・靜待天光</h2>
+            <p style="color:var(--text-muted); margin-top:8px;">死者身份保密中，請勿向其他玩家透露你嘅詞語。</p>
+            ${s.isController ? `<button type="button" class="btn btn-brass" id="btn-resolve-night" style="margin-top:18px;">⚡ 強制天光結算（未決定當沉默）</button>` : ''}
+          </div>
+        `;
+      }
+
+      if (s.myHasSubmittedNight) {
+        const myChoice = s.myNightChoice;
+        const targetName = myChoice?.targetId ? (s.players.find((p) => p.id === myChoice.targetId)?.name || '') : '';
+        return `
+          <div class="phase-banner">
+            <div class="phase-banner-inner">
+              <h1 class="phase-title">🌙 第 ${s.round} 夜・已鎖定決定</h1>
+              <p class="phase-sub tabular">進度：${np.submittedCount} / ${np.totalAlive} 人已提交　<span id="phase-timer"></span></p>
+            </div>
+          </div>
+          <div class="night-curtain">
+            <div class="night-moon">🔒</div>
+            <h2 style="font-family:var(--font-display); color:var(--accent-brass);">你今晚嘅選擇已鎖定</h2>
+            <p style="color:var(--text-muted); margin-top:8px;">
+              ${myChoice?.action === 'kill' ? `你選擇咗出手殺：<strong>${escapeHtml(targetName)}</strong>` : '你選擇咗保持沉默（唔出手）'}
+            </p>
+            <p style="color:var(--text-muted); font-size:0.86rem; margin-top:10px;">等待其餘存活玩家提交後自動天光結算...</p>
+            ${s.isController ? `<button type="button" class="btn btn-brass" id="btn-resolve-night" style="margin-top:18px;">⚡ 立即天光結算（未提交當沉默）</button>` : ''}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="phase-banner">
+          <div class="phase-banner-inner">
+            <h1 class="phase-title">🌙 第 ${s.round} 夜・秘密抉擇</h1>
+            <p class="phase-sub tabular">已提交：${np.submittedCount} / ${np.totalAlive} 人　<span id="phase-timer" style="color:var(--accent-brass); font-weight:700;"></span></p>
+          </div>
+        </div>
+
+        <div class="noir-card noir-card-crimson">
+          <div class="card-heading"><span>🗡️ 你覺得自己係卧底嗎？</span><span class="badge badge-crimson">誤判即自爆</span></div>
+          <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:14px;">
+            如果覺得自己係平民，請揀「保持沉默」。如果你確信自己係卧底，可以揀一位目標出手殺人！
+          </p>
+
+          <button type="button" class="btn btn-teal btn-block" id="btn-night-silent" style="margin-bottom:16px;">🤫 保持沉默（我唔出手）</button>
+
+          <div style="border-top:1px solid rgba(212,175,55,0.22); padding-top:14px;">
+            <div style="font-size:0.9rem; color:#FCA5A5; margin-bottom:10px; font-weight:700;">或者：揀選目標出手殺人</div>
+            <div class="roster-grid">
+              ${otherAlive.map((p) => `
+                <button type="button" class="player-pill selectable ${app.selectedNightTargetId === p.id ? 'selected' : ''}" data-night-target="${escapeHtml(p.id)}">
+                  <span>🎯 ${escapeHtml(p.name)}</span>
+                </button>
+              `).join('')}
+            </div>
+            <button type="button" class="btn btn-crimson btn-block" id="btn-night-kill" style="margin-top:14px;" ${app.selectedNightTargetId ? '' : 'disabled'}>
+              🗡️ 確認出手殺佢（若非卧底會自爆）
+            </button>
+          </div>
+
+          ${s.isController ? `<button type="button" class="btn btn-sm" id="btn-resolve-night" style="margin-top:14px; width:100%;">⚡ 房主強制立即結算（未提交當沉默）</button>` : ''}
+        </div>
+      `;
+    }
+
+    function bindNightEvents() {
+      bindHostSpoilerToggle();
+
+      const actorSel = document.getElementById('host-actor-select');
+      const targetSel = document.getElementById('host-target-select');
+      actorSel?.addEventListener('change', (e) => { app.hostSelectedActorId = e.target.value; });
+      targetSel?.addEventListener('change', (e) => { app.hostSelectedTargetId = e.target.value; });
+
+      document.getElementById('btn-host-add-mark')?.addEventListener('click', () => {
+        const actorId = actorSel?.value || '';
+        const targetId = targetSel?.value || '';
+        if (!actorId || !targetId) return showToast('請先揀齊出手玩家同被指目標！', true);
+        if (actorId === targetId) return showToast('玩家唔可以指殺自己！', true);
+        SFX.click();
+        app.hostSelectedActorId = '';
+        app.hostSelectedTargetId = '';
+        sendAction({ type: 'host_add_night_action', actorId, targetId });
+      });
+
+      document.querySelectorAll('[data-remove-mark]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sendAction({ type: 'host_remove_night_action', actorId: btn.getAttribute('data-remove-mark') });
+        });
+      });
+
+      document.getElementById('btn-night-silent')?.addEventListener('click', () => {
+        SFX.click();
+        sendAction({ type: 'submit_night_action', action: 'silent' });
+      });
+
+      document.querySelectorAll('[data-night-target]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SFX.click();
+          app.selectedNightTargetId = btn.getAttribute('data-night-target');
+          render();
+        });
+      });
+
+      document.getElementById('btn-night-kill')?.addEventListener('click', () => {
+        if (!app.selectedNightTargetId) return;
+        SFX.click();
+        sendAction({ type: 'submit_night_action', action: 'kill', targetId: app.selectedNightTargetId });
+      });
+
+      document.getElementById('btn-resolve-night')?.addEventListener('click', () => {
+        SFX.click();
+        sendAction({ type: 'resolve_night' });
+      });
+    }
+
+    // 5. NIGHT_RESULT View
+    function renderNightResult(s) {
+      const pub = s.lastNightPublic || { deaths: [], count: 0 };
+      return `
+        <div class="phase-banner">
+          <div class="phase-banner-inner">
+            <h1 class="phase-title">☀️ 天光喇・第 ${s.round} 夜結算</h1>
+            <p class="phase-sub">全體開眼・查看昨晚傷亡</p>
+          </div>
+        </div>
+
+        <div class="noir-card ${pub.count > 0 ? 'noir-card-crimson' : ''}" style="text-align:center;">
+          ${pub.count === 0 ? `
+            <div style="font-size:3rem; margin-bottom:8px;">🕊️</div>
+            <h2 style="font-family:var(--font-display); color:var(--accent-teal); font-size:1.4rem;">昨晚係平安夜，無人陣亡！</h2>
+          ` : `
+            <div style="font-size:3rem; margin-bottom:8px;">🕯️</div>
+            <h2 style="font-family:var(--font-display); color:#FCA5A5; font-size:1.35rem; margin-bottom:12px;">昨晚共有 ${pub.count} 位玩家陣亡</h2>
+            <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-bottom:14px;">
+              ${pub.deaths.map((d) => `<span class="badge badge-crimson" style="font-size:1.05rem; padding:7px 14px;">💀 ${escapeHtml(d.name)}</span>`).join('')}
+            </div>
+          `}
+          <p style="font-size:0.88rem; color:var(--text-muted); margin-top:8px;">
+            ⚠️ 死者身份與死因（被真卧底殺死，抑或平民誤判自爆）全程保密！
+          </p>
+
+          ${renderHostSpoilerPanel(s)}
+
+          ${s.isController ? `
+            <div style="margin-top:18px;">
+              ${s.gameWillEnd ? `
+                <button type="button" class="btn btn-brass btn-block" id="btn-reveal-over">🏆 勝負已分・揭曉終局真相！</button>
+              ` : `
+                <button type="button" class="btn btn-brass btn-block" id="btn-to-vote">🗳️ 進入討論及投票階段</button>
+              `}
+            </div>
+          ` : `
+            <p style="color:var(--text-muted); margin-top:16px; font-size:0.9rem;">
+              ${s.gameWillEnd ? '🏆 勝負已分！等待揭曉真相...' : `等待${s.mode === 'host' ? '主持人' : '房主'}開啟討論及投票...`}
+            </p>
+          `}
+        </div>
+      `;
+    }
+
+    function bindNightResultEvents() {
+      bindHostSpoilerToggle();
+      document.getElementById('btn-to-vote')?.addEventListener('click', () => {
+        SFX.click();
+        sendAction({ type: 'advance_to_vote' });
+      });
+      document.getElementById('btn-reveal-over')?.addEventListener('click', () => {
+        SFX.click();
+        sendAction({ type: 'reveal_game_over' });
+      });
+    }
+
+    // 6. VOTE View
+    function renderVote(s) {
+      const alivePlayers = s.players.filter((p) => p.alive);
+      const vp = s.voteProgress || { votedCount: 0, totalAlive: alivePlayers.length };
+
+      // HOST MODE: Host Screen (Mobile tally + Direct hand-raise eliminate)
+      if (s.mode === 'host' && s.myRoleType === 'host') {
+        const liveTally = s.hostSecrets?.liveVoteTally || { counts: {}, abstain: 0 };
+        return `
+          <div class="phase-banner">
+            <div class="phase-banner-inner">
+              <h1 class="phase-title">🗳️ 第 ${s.round} 回合・討論及投票</h1>
+              <p class="phase-sub tabular">最多票即死（唔洗過半）　手機已投：${vp.votedCount} / ${vp.totalAlive}　<span id="phase-timer" style="color:var(--accent-brass); font-weight:700;"></span></p>
+            </div>
+          </div>
+
+          <div class="noir-card">
+            <div class="card-heading"><span>📊 手機即時票數</span><span class="badge badge-brass">棄權 ${liveTally.abstain} 票</span></div>
+            <div class="roster-grid">
+              ${alivePlayers.map((p) => `
+                <div class="player-pill">
+                  <span>${escapeHtml(p.name)}</span>
+                  <span class="badge badge-crimson tabular">${liveTally.counts[p.id] || 0} 票</span>
+                </div>
+              `).join('')}
+            </div>
+            <button type="button" class="btn btn-brass btn-block" id="btn-resolve-vote" style="margin-top:14px;">📊 結算手機投票結果</button>
+          </div>
+
+          <div class="noir-card noir-card-violet">
+            <div class="card-heading"><span>✋ 或：現場舉手投票直接指定</span><span class="badge badge-violet">主持快捷鍵</span></div>
+            <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:10px;">如果團契用現場舉手投票，直接點選最高票出局嘅玩家：</p>
+            <div class="roster-grid">
+              ${alivePlayers.map((p) => `
+                <button type="button" class="player-pill selectable" data-host-elim="${escapeHtml(p.id)}">
+                  <span>⚖️ 淘汰 ${escapeHtml(p.name)}</span>
+                </button>
+              `).join('')}
+            </div>
+            <button type="button" class="btn btn-sm btn-block" id="btn-host-elim-none" style="margin-top:10px;">🕊️ 平票／平安日（本輪無人出局）</button>
+          </div>
+        `;
+      }
+
+      // PLAYER VOTE SCREEN (Both Host Mode & Hostless Mode)
+      if (!s.myAlive) {
+        return `
+          <div class="phase-banner">
+            <div class="phase-banner-inner">
+              <h1 class="phase-title">🗳️ 討論及投票進行中</h1>
+              <p class="phase-sub tabular">已投票：${vp.votedCount} / ${vp.totalAlive}　<span id="phase-timer"></span></p>
+            </div>
+          </div>
+          <div class="noir-card" style="text-align:center;">
+            <div style="font-size:2.4rem;">👻</div>
+            <p style="color:var(--text-muted); margin-top:8px;">你已陣亡，請靜觀存活玩家投票（切勿劇透詞語）。</p>
+            ${s.isController ? `<button type="button" class="btn btn-brass" id="btn-resolve-vote" style="margin-top:14px;">📊 房主立即結算投票</button>` : ''}
+          </div>
+        `;
+      }
+
+      if (s.myHasVoted) {
+        const chosen = s.myVoteTarget ? (s.players.find((p) => p.id === s.myVoteTarget)?.name || '') : '棄權';
+        return `
+          <div class="phase-banner">
+            <div class="phase-banner-inner">
+              <h1 class="phase-title">🗳️ 你已投票</h1>
+              <p class="phase-sub tabular">投票進度：${vp.votedCount} / ${vp.totalAlive} 人　<span id="phase-timer"></span></p>
+            </div>
+          </div>
+          <div class="noir-card" style="text-align:center;">
+            <div style="font-size:2.4rem;">✅</div>
+            <p style="margin-top:8px;">你投咗畀：<strong style="color:var(--accent-brass);">${escapeHtml(chosen)}</strong></p>
+            <p style="color:var(--text-muted); font-size:0.86rem; margin-top:8px;">等待其他玩家投票完成...</p>
+            ${s.isController ? `<button type="button" class="btn btn-brass" id="btn-resolve-vote" style="margin-top:14px;">📊 房主提前結算投票</button>` : ''}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="phase-banner">
+          <div class="phase-banner-inner">
+            <h1 class="phase-title">🗳️ 第 ${s.round} 回合・公投處決</h1>
+            <p class="phase-sub tabular">最多票者出局（唔洗過半）・已投 ${vp.votedCount}/${vp.totalAlive}　<span id="phase-timer" style="color:var(--accent-brass); font-weight:700;"></span></p>
+          </div>
+        </div>
+
+        <div class="noir-card">
+          <div class="card-heading"><span>⚖️ 揀選你懷疑嘅目標</span><span class="badge badge-crimson">平票無人死</span></div>
+          <div class="roster-grid">
+            ${alivePlayers.map((p) => `
+              <button type="button" class="player-pill selectable ${app.selectedVoteTargetId === p.id ? 'selected' : ''}" data-vote-target="${escapeHtml(p.id)}">
+                <span>${escapeHtml(p.name)}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="btn-row" style="margin-top:14px;">
+            <button type="button" class="btn btn-teal" id="btn-vote-abstain">🕊️ 棄權</button>
+            <button type="button" class="btn btn-crimson" id="btn-vote-confirm" ${app.selectedVoteTargetId ? '' : 'disabled'}>🗳️ 確認投票</button>
+          </div>
+          ${s.isController ? `<button type="button" class="btn btn-sm btn-block" id="btn-resolve-vote" style="margin-top:12px;">📊 房主立即結算投票</button>` : ''}
+        </div>
+      `;
+    }
+
+    function bindVoteEvents() {
+      document.querySelectorAll('[data-vote-target]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SFX.click();
+          app.selectedVoteTargetId = btn.getAttribute('data-vote-target');
+          render();
+        });
+      });
+
+      document.getElementById('btn-vote-confirm')?.addEventListener('click', () => {
+        if (!app.selectedVoteTargetId) return;
+        SFX.click();
+        sendAction({ type: 'submit_vote', targetId: app.selectedVoteTargetId });
+      });
+
+      document.getElementById('btn-vote-abstain')?.addEventListener('click', () => {
+        SFX.click();
+        sendAction({ type: 'submit_vote', targetId: null });
+      });
+
+      document.getElementById('btn-resolve-vote')?.addEventListener('click', () => {
+        SFX.click();
+        sendAction({ type: 'resolve_vote' });
+      });
+
+      document.querySelectorAll('[data-host-elim]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-host-elim');
+          SFX.click();
+          sendAction({ type: 'host_direct_eliminate', targetId: id });
+        });
+      });
+
+      document.getElementById('btn-host-elim-none')?.addEventListener('click', () => {
+        SFX.click();
+        sendAction({ type: 'host_direct_eliminate', targetId: null });
+      });
+    }
+
+    // 7. VOTE_RESULT View
+    function renderVoteResult(s) {
+      const v = s.lastVotePublic || { eliminated: null, isTie: false, tally: [], abstainCount: 0 };
+      return `
+        <div class="phase-banner">
+          <div class="phase-banner-inner">
+            <h1 class="phase-title">⚖️ 第 ${s.round} 回合・公投結果</h1>
+            <p class="phase-sub">死者身份繼續保密</p>
+          </div>
+        </div>
+
+        <div class="noir-card ${v.eliminated ? 'noir-card-crimson' : ''}" style="text-align:center;">
+          ${v.eliminated ? `
+            <div style="font-size:2.8rem; margin-bottom:6px;">⚖️</div>
+            <h2 style="font-family:var(--font-display); color:#FCA5A5; font-size:1.45rem;">${escapeHtml(v.eliminated.name)} 被公投淘汰！</h2>
+            <p style="font-size:0.88rem; color:var(--text-muted); margin-top:6px;">⚠️ 佢究竟係平民定卧底？終局先會揭曉！</p>
+          ` : `
+            <div style="font-size:2.8rem; margin-bottom:6px;">🕊️</div>
+            <h2 style="font-family:var(--font-display); color:var(--accent-teal); font-size:1.35rem;">${v.isTie ? '最高票平手・無人出局！' : '本輪平安日・無人被淘汰！'}</h2>
+          `}
+
+          ${v.tally && v.tally.length > 0 ? `
+            <div style="text-align:left; margin-top:16px;">
+              <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:6px;">票數統計（棄權 ${v.abstainCount || 0} 票）：</div>
+              ${v.tally.map((t) => `
+                <div class="tally-row">
+                  <span>${escapeHtml(t.name)}</span>
+                  <strong class="tabular" style="color:var(--accent-brass);">${t.count} 票</strong>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${s.isController ? `
+            <div style="margin-top:18px;">
+              ${s.gameWillEnd ? `
+                <button type="button" class="btn btn-brass btn-block" id="btn-reveal-over">🏆 勝負已分・揭曉終局真相！</button>
+              ` : `
+                <button type="button" class="btn btn-brass btn-block" id="btn-next-round">▶️ 進入第 ${s.round + 1} 回合發言</button>
+              `}
+            </div>
+          ` : `
+            <p style="color:var(--text-muted); margin-top:14px; font-size:0.9rem;">
+              ${s.gameWillEnd ? '🏆 勝負已分！等待揭曉真相...' : `等待${s.mode === 'host' ? '主持人' : '房主'}開始下一回合...`}
+            </p>
+          `}
+        </div>
+      `;
+    }
+
+    function bindVoteResultEvents() {
+      document.getElementById('btn-next-round')?.addEventListener('click', () => {
+        SFX.click();
+        sendAction({ type: 'next_round' });
+      });
+      document.getElementById('btn-reveal-over')?.addEventListener('click', () => {
+        SFX.click();
+        sendAction({ type: 'reveal_game_over' });
+      });
+    }
+
+    // 8. GAME_OVER View (Full Dramatic Reveal!)
+    function renderGameOver(s) {
+      const rev = s.reveal;
+      if (!rev) return '<div class="noir-card">正在載入終局資料...</div>';
+      const w = rev.winnerInfo || { winner: 'draw', reason: '' };
+      const title = w.winner === 'civilian'
+        ? '🛡️ 多數派（平民）獲勝！'
+        : (w.winner === 'undercover' ? '🗡️ 少數派（卧底）獲勝！' : '🕯️ 遊戲結束・真相大白');
+
+      return `
+        <div class="phase-banner">
+          <div class="phase-banner-inner">
+            <h1 class="phase-title">${title}</h1>
+            <p class="phase-sub">${escapeHtml(w.reason)}</p>
+          </div>
+        </div>
+
+        <div class="noir-card">
+          <div class="card-heading"><span>📜 本局雙詞真相</span><span class="badge badge-brass">${escapeHtml(rev.category || '經典詞庫')}</span></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; text-align:center;">
+            <div style="padding:14px; border-radius:12px; background:#0E1016; border:1px solid rgba(45,212,191,0.4);">
+              <div style="font-size:0.82rem; color:var(--accent-teal);">多數派（平民詞）</div>
+              <div style="font-family:var(--font-display); font-size:1.55rem; font-weight:900; margin-top:4px;">${escapeHtml(rev.majorityWord)}</div>
+            </div>
+            <div style="padding:14px; border-radius:12px; background:#0E1016; border:1px solid rgba(220,38,38,0.45);">
+              <div style="font-size:0.82rem; color:#FCA5A5;">少數派（卧底詞）</div>
+              <div style="font-family:var(--font-display); font-size:1.55rem; font-weight:900; margin-top:4px;">${escapeHtml(rev.minorityWord)}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="noir-card">
+          <div class="card-heading"><span>🎭 全員身份揭曉</span></div>
+          <div class="roster-grid">
+            ${rev.players.map((p) => {
+              const isSpy = p.role === 'undercover';
+              return `
+                <div class="player-pill ${p.alive ? '' : 'dead'}" style="flex-direction:column; align-items:flex-start; text-decoration:none;">
+                  <div style="display:flex; width:100%; justify-content:space-between; align-items:center;">
+                    <strong>${escapeHtml(p.name)}</strong>
+                    <span class="badge ${isSpy ? 'badge-crimson' : 'badge-teal'}">${isSpy ? '卧底' : '平民'}</span>
+                  </div>
+                  <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">
+                    詞語：${escapeHtml(p.word)} ・ ${p.alive ? '存活' : `第${p.diedRound}回陣亡`}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="noir-card">
+          <div class="card-heading"><span>🕯️ 午夜真相重溫（邊個自爆？）</span></div>
+          ${rev.timeline.length === 0 ? '<p style="color:var(--text-muted);">本局未有行動紀錄。</p>' : rev.timeline.map((ev) => {
+            if (ev.phase === 'NIGHT') {
+              const acts = ev.actions || [];
+              return `
+                <div class="timeline-item">
+                  <strong style="color:var(--accent-brass);">第 ${ev.round} 夜</strong>
+                  ${acts.length === 0 ? '<div style="color:var(--text-muted);">無人出手（平安夜）</div>' : acts.map((a) => `
+                    <div>
+                      ${escapeHtml(a.actorName)}（${a.actorRole === 'undercover' ? '真卧底' : '平民'}）指殺 ${escapeHtml(a.targetName)} →
+                      <strong style="color:${a.outcome === 'kill_success' ? '#FCA5A5' : '#FCD34D'};">
+                        ${a.outcome === 'kill_success' ? '🗡️ 殺人成功' : '💥 誤判自爆！'}
+                      </strong>
+                    </div>
+                  `).join('')}
+                </div>
+              `;
+            }
+            return `
+              <div class="timeline-item">
+                <strong style="color:var(--accent-teal);">第 ${ev.round} 回合投票</strong>
+                <div>${ev.eliminated ? `⚖️ ${escapeHtml(ev.eliminated.name)} 被公投出局` : (ev.isTie ? '🕊️ 平票無人出局' : '🕊️ 平安日無人出局')}</div>
+              </div>
+            `;
+          }).join('')}
+
+          ${s.isController ? `
+            <div style="margin-top:16px;">
+              <button type="button" class="btn btn-brass btn-block" id="btn-rematch-lobby">🔄 原班人馬再玩一局（題庫自動去重）</button>
+            </div>
+          ` : `
+            <p style="text-align:center; color:var(--text-muted); margin-top:14px;">等待${s.mode === 'host' ? '主持人' : '房主'}開啟下一局...</p>
+          `}
+        </div>
+      `;
+    }
+
+    function bindGameOverEvents() {
+      document.getElementById('btn-rematch-lobby')?.addEventListener('click', () => {
+        SFX.click();
+        sendAction({ type: 'reset_lobby' });
+      });
+    }
+
+    // Host Control Console Modal Renderer
+    function renderHostConsole() {
+      const body = document.getElementById('host-console-body');
+      if (!body) return;
+      const s = app.state;
+      if (!s) {
+        body.innerHTML = '<p style="color:var(--text-muted);">你尚未建立或加入任何房間。</p>';
+        return;
+      }
+      if (!s.isController) {
+        body.innerHTML = `
+          <p style="color:var(--text-muted); margin-bottom:12px;">目前只有房間嘅${s.mode === 'host' ? '主持人' : '房主'}可以操作控制後台。</p>
+          <button type="button" class="btn btn-crimson btn-block" id="btn-leave-room-console">🚪 退出目前房間</button>
+        `;
+        document.getElementById('btn-leave-room-console')?.addEventListener('click', () => {
+          document.getElementById('dlg-host')?.close();
+          leaveRoom();
+        });
+        return;
+      }
+
+      body.innerHTML = `
+        <div style="display:grid; gap:14px;">
+          <div style="font-size:0.88rem; color:var(--text-muted);">
+            房間 PIN：<strong class="tabular" style="color:var(--accent-brass);">${escapeHtml(s.pin)}</strong>　｜　階段：<strong>${escapeHtml(s.phase)}</strong>
+          </div>
+
+          ${s.phase !== 'LOBBY' && s.phase !== 'GAME_OVER' ? `
+            <div>
+              <strong style="color:var(--accent-brass); display:block; margin-bottom:8px;">手動修正玩家存活狀態</strong>
+              <div style="display:grid; gap:6px;">
+                ${s.players.map((p) => `
+                  <div class="tally-row">
+                    <span>${escapeHtml(p.name)}（${p.alive ? '存活' : '陣亡'}）</span>
+                    <button type="button" class="btn btn-sm ${p.alive ? 'btn-crimson' : 'btn-teal'}" data-override-id="${escapeHtml(p.id)}" data-override-alive="${p.alive ? '0' : '1'}">
+                      ${p.alive ? '標記陣亡' : '復活玩家'}
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="btn-row">
+            ${s.phase !== 'LOBBY' && s.phase !== 'GAME_OVER' ? `<button type="button" class="btn btn-violet" id="btn-console-force-end">🏆 立即跳去終局揭曉</button>` : ''}
+            <button type="button" class="btn btn-brass" id="btn-console-reset-lobby">🔄 返回大廳重開一局</button>
+          </div>
+          <button type="button" class="btn btn-crimson btn-block" id="btn-console-leave">🚪 離開並重置本機連線</button>
+        </div>
+      `;
+
+      body.querySelectorAll('[data-override-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const playerId = btn.getAttribute('data-override-id');
+          const alive = btn.getAttribute('data-override-alive') === '1';
+          sendAction({ type: 'host_override_alive', playerId, alive });
+        });
+      });
+
+      document.getElementById('btn-console-force-end')?.addEventListener('click', () => {
+        document.getElementById('dlg-host')?.close();
+        sendAction({ type: 'force_end_game' });
+      });
+      document.getElementById('btn-console-reset-lobby')?.addEventListener('click', () => {
+        document.getElementById('dlg-host')?.close();
+        sendAction({ type: 'reset_lobby' });
+      });
+      document.getElementById('btn-console-leave')?.addEventListener('click', () => {
+        document.getElementById('dlg-host')?.close();
+        leaveRoom();
+      });
+    }
+
+    // Settings Modal Helpers
+    function openSettingsModal() {
+      const dlg = document.getElementById('dlg-settings');
+      if (!dlg) return;
+      const s = app.state?.settings;
+      if (s) {
+        document.getElementById('set-spy-count').value = s.spyCount ? String(s.spyCount) : 'auto';
+        document.getElementById('set-win-rule').value = s.winRule || 'strict_majority';
+        document.getElementById('set-describe-sec').value = s.describeSec || 180;
+        document.getElementById('set-night-sec').value = s.nightSec || 45;
+        document.getElementById('set-vote-sec').value = s.voteSec || 90;
+        const lines = (s.customWordPairs || []).map((p) => `${p.a},${p.b}`).join('\n');
+        if (lines) document.getElementById('set-custom-words').value = lines;
+      } else {
+        const saved = safeStorage.get(GAME_CONFIG.customWordsKey) || '';
+        document.getElementById('set-custom-words').value = saved;
+      }
+      dlg.showModal();
+    }
+
+    function setSettingsStatus(msg, isError = false) {
+      const el = document.getElementById('settings-status');
+      if (el) {
+        el.textContent = msg || '';
+        el.style.color = isError ? '#FCA5A5' : 'var(--accent-teal)';
+      }
+    }
+
+    function parseCustomWordLines(rawText) {
+      const trimmed = (rawText || '').replace(/^\uFEFF/, '').trim();
+      if (!trimmed) return [];
+      // Support pasting JSON array directly (and reject non-array JSON objects explicitly)
+      if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          if (!Array.isArray(parsed)) {
+            setSettingsStatus('JSON 必須係陣列格式：[{"a":"詞語A","b":"詞語B"}]', true);
+            showToast('JSON 必須係陣列格式！', true);
+            return null;
+          }
+          return parsed
+            .map((item) => ({ a: String(item?.a || '').trim(), b: String(item?.b || '').trim(), cat: String(item?.cat || '自訂題庫').trim() }))
+            .filter((p) => p.a && p.b && p.a !== p.b);
+        } catch (_e) {
+          setSettingsStatus('JSON 格式有誤，請檢查括號與逗號！', true);
+          showToast('JSON 格式有誤，請檢查括號與逗號！', true);
+          return null;
+        }
+      }
+      const pairs = [];
+      for (const line of trimmed.split(/\r?\n/)) {
+        const parts = line.split(/[,，\t|\/]/).map((x) => x.trim()).filter(Boolean);
+        if (parts.length >= 2 && parts[0] !== parts[1]) {
+          pairs.push({ a: parts[0], b: parts[1], cat: '自訂題庫' });
+        }
+      }
+      return pairs;
+    }
+
+    function copyJoinLink(pin) {
+      const link = getJoinUrl(pin);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link)
+          .then(() => showToast('已複製入房連結！'))
+          .catch(() => showToast(`請手動複製：${link}`));
+      } else {
+        showToast(`入房連結：${link}`);
+      }
+    }
+
+    // Bind Global Navbar, Dialogs & Keyboard Shortcuts
+    function bindGlobalUI() {
+      // Dialog close buttons
+      document.querySelectorAll('[data-close-dialog]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-close-dialog');
+          document.getElementById(id)?.close();
+        });
+      });
+
+      document.getElementById('btn-open-qr')?.addEventListener('click', () => {
+        const dlg = document.getElementById('dlg-qr');
+        const pin = app.pin || '';
+        const url = getJoinUrl(pin);
+        document.getElementById('qr-modal-pin').textContent = pin || '未開房';
+        document.getElementById('qr-modal-subtitle').textContent = pin
+          ? `掃碼即自動填入房號 ${pin} 加入遊戲`
+          : '掃碼開啟遊戲主頁（建立房間後會自動附帶房號 PIN）';
+        renderQrInto(document.getElementById('qr-modal-canvas'), url, 200);
+        dlg?.showModal();
+      });
+
+      document.getElementById('btn-copy-join-link')?.addEventListener('click', () => copyJoinLink(app.pin));
+      document.getElementById('btn-open-rules')?.addEventListener('click', () => document.getElementById('dlg-rules')?.showModal());
+      document.getElementById('btn-open-settings')?.addEventListener('click', () => openSettingsModal());
+      document.getElementById('btn-open-host')?.addEventListener('click', () => {
+        renderHostConsole();
+        document.getElementById('dlg-host')?.showModal();
+      });
+
+      document.getElementById('btn-restart-nav')?.addEventListener('click', () => {
+        if (!app.state) return leaveRoom();
+        if (app.state.isController) {
+          sendAction({ type: 'reset_lobby' });
+        } else {
+          leaveRoom();
+        }
+      });
+
+      // Settings save & export
+      document.getElementById('btn-save-settings')?.addEventListener('click', () => {
+        const rawWords = document.getElementById('set-custom-words').value;
+        const parsed = parseCustomWordLines(rawWords);
+        if (parsed === null) return;
+        safeStorage.set(GAME_CONFIG.customWordsKey, parsed.map((p) => `${p.a},${p.b}`).join('\n'));
+
+        const spyRaw = document.getElementById('set-spy-count').value;
+        const settings = {
+          spyCount: spyRaw === 'auto' ? null : Number(spyRaw),
+          winRule: document.getElementById('set-win-rule').value,
+          describeSec: Number(document.getElementById('set-describe-sec').value) || 180,
+          nightSec: Number(document.getElementById('set-night-sec').value) || 45,
+          voteSec: Number(document.getElementById('set-vote-sec').value) || 90,
+          customWordPairs: parsed,
+        };
+        if (app.state && app.state.isController) {
+          sendAction({ type: 'update_settings', settings });
+        } else {
+          showToast(`已暫存設定（共 ${parsed.length} 組自訂詞語），開房後會自動套用。`);
+        }
+        document.getElementById('dlg-settings')?.close();
+      });
+
+      document.getElementById('btn-export-words')?.addEventListener('click', () => {
+        const rawWords = document.getElementById('set-custom-words').value;
+        const parsed = parseCustomWordLines(rawWords);
+        if (parsed === null) return;
+        const sample = parsed.length > 0 ? parsed : [
+          { a: '欖球', b: '美式足球', cat: '運動' },
+          { a: '熊貓', b: '棕熊', cat: '動物' },
+          { a: '聖誕節', b: '復活節', cat: '節日' },
+        ];
+        const blob = new Blob([JSON.stringify(sample, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'undercover-midnight-words.json';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      // Drag-and-drop & paste JSON word packs
+      const dz = document.getElementById('json-dropzone');
+      if (dz) {
+        dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+        dz.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dz.classList.remove('dragover');
+          const file = e.dataTransfer?.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onerror = () => {
+            setSettingsStatus('讀取檔案失敗，請重試！', true);
+            showToast('讀取檔案失敗，請重試！', true);
+          };
+          reader.onload = () => {
+            const parsed = parseCustomWordLines(String(reader.result || ''));
+            if (parsed === null) return;
+            if (parsed.length > 0) {
+              document.getElementById('set-custom-words').value = parsed.map((p) => `${p.a},${p.b}`).join('\n');
+              setSettingsStatus(`✅ 成功匯入 ${parsed.length} 組詞語（記得按「儲存並套用」）`, false);
+              showToast(`成功匯入 ${parsed.length} 組詞語！`);
+            } else {
+              setSettingsStatus('未偵測到有效詞語對（需要 [{"a":"...","b":"..."}] 或「詞語A,詞語B」格式）', true);
+              showToast('未偵測到有效詞語對！', true);
+            }
+          };
+          reader.readAsText(file);
+        });
+      }
+
+      // Keyboard shortcuts (strictly suppressed inside INPUT / TEXTAREA / SELECT / contentEditable)
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) {
+          return;
+        }
+        if (e.key === 'Escape') {
+          document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+        }
+      });
+    }
+
+    function init() {
+      bindGlobalUI();
+      // Attempt seamless reconnect if session exists and URL pin matches (or no URL pin)
+      const urlPin = (new URLSearchParams(window.location.search).get('pin') || '').trim().toUpperCase();
+      const savedRaw = safeStorage.get(GAME_CONFIG.storageKey);
+      if (savedRaw) {
+        try {
+          const saved = JSON.parse(savedRaw);
+          if (saved && saved.pin && saved.token && (!urlPin || urlPin === saved.pin)) {
+            app.token = saved.token;
+            app.role = saved.role;
+            app.playerId = saved.playerId;
+            connectRoom(saved.pin, { type: 'join_room', pin: saved.pin, token: saved.token });
+            return;
+          }
+        } catch (_e) {
+          clearSession();
+        }
+      }
+      render();
+    }
+
+    init();
+  </script></body></html>
